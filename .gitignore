@@ -1,0 +1,141 @@
+# ===============================
+# NODE / NEXT.JS / REACT
+# ===============================
+
+# dependências
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# build output
+.next/
+out/
+dist/
+build/
+.cache/
+coverage/
+
+# logs
+logs/
+*.log
+*.log.*
+lerna-debug.log*
+
+# ===============================
+# SISTEMAS / IDEs
+# ===============================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+*~
+
+# VSCode / JetBrains
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.code-workspace
+
+# ===============================
+# AMBIENTE / CONFIG
+# ===============================
+
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# ===============================
+# ASSETS / FONTS / TEMP
+# ===============================
+
+# arquivos gerados ou temporários
+*.tmp
+*.temp
+*.bak
+
+# exportações locais
+public/temp/
+src/assets/temp/
+src/assets/fonts/*.zip
+src/assets/fonts/*.rar
+
+# se quiser versionar apenas fontes específicas
+# !src/assets/fonts/space-age.woff2
+
+# imagens editáveis ou de trabalho
+*.psd
+*.ai
+*.eps
+*.xcf
+
+# ===============================
+# DOCKER / CI / DEPLOY
+# ===============================
+
+# docker
+docker-compose.override.yml
+.env.docker
+.docker/
+**/docker-data/
+**/volumes/
+
+# build e deploy
+.next/cache/
+.vercel/
+.now/
+firebase-debug.log
+functions/lib/
+
+# ===============================
+# TESTES / COBERTURA
+# ===============================
+
+coverage/
+.nyc_output/
+jest-html-reporters-*.html
+test-results.xml
+
+# ===============================
+# SISTEMAS DE DESIGN E EXPORTS
+# ===============================
+
+storybook-static/
+*.storyboard
+*.sketch
+*.fig
+*.xd
+
+# ===============================
+# MISC
+# ===============================
+
+# backups e configs locais
+*.local
+*.bak
+*.old
+*.orig
+*.rej
+
+# arquivos de lint temporários
+.eslintcache
+
+# se usar Tailwind, cache do JIT
+.tailwindcss/

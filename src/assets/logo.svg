@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="230mm"
+   height="52mm"
+   viewBox="0 0 230 52"
+   version="1.1"
+   id="svg1"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   sodipodi:docname="logo.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     inkscape:zoom="0.39"
+     inkscape:cx="397.4359"
+     inkscape:cy="337.17949"
+     inkscape:window-width="1920"
+     inkscape:window-height="1011"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1"
+     showguides="true" />
+  <defs
+     id="defs1" />
+  <g
+     inkscape:label="Camada 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <text
+       xml:space="preserve"
+       style="font-size:32.3669px;text-align:start;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:#000000;stroke-width:3.53936"
+       x="59.000351"
+       y="26.436245"
+       id="text63-1"
+       transform="scale(0.83818981,1.1930472)"><tspan
+         sodipodi:role="line"
+         id="tspan63-3"
+         x="59.000351"
+         y="26.436245"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:32.3669px;font-family:'Space Age';-inkscape-font-specification:'Space Age';stroke-width:3.53936">OVERRIDE</tspan></text>
+    <g
+       id="g2-8"
+       transform="matrix(0.22983847,0,0,0.22983847,-19.968739,-90.819406)">
+      <circle
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.12308"
+         id="path2-7"
+         cx="145.85799"
+         cy="434.61539"
+         r="21.597633" />
+      <circle
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.12308"
+         id="path2-8-4"
+         cx="117.42604"
+         cy="496.46744"
+         r="21.597633" />
+      <circle
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.43077"
+         id="path2-8-1-27"
+         cx="199.23669"
+         cy="587.52069"
+         r="27.514793" />
+      <circle
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.30769"
+         id="path2-8-1-2-7"
+         cx="273.5621"
+         cy="425.83429"
+         r="25.14793" />
+      <circle
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.75384"
+         id="path2-8-1-2-2-9"
+         cx="201.37869"
+         cy="491.01773"
+         r="33.72781" />
+      <rect
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.16718"
+         id="rect2-3"
+         width="10.650887"
+         height="55.621304"
+         x="198.81657"
+         y="514.20117" />
+      <rect
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.16718"
+         id="rect2-1-1"
+         width="10.650887"
+         height="55.621304"
+         x="494.04349"
+         y="99.536484"
+         transform="rotate(47.913377)" />
+      <rect
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.16718"
+         id="rect2-1-9-9"
+         width="10.650887"
+         height="55.621304"
+         x="175.53253"
+         y="-480.97989"
+         transform="rotate(137.9017)" />
+      <rect
+         style="fill:#4089e3;fill-opacity:1;stroke-width:1.16718"
+         id="rect2-1-9-2-8"
+         width="10.650887"
+         height="55.621304"
+         x="488.32864"
+         y="-180.25577"
+         transform="rotate(89.891819)" />
+      <circle
+         style="fill:#ffffff;stroke-width:1.27692"
+         id="path2-8-1-2-2-6-6"
+         cx="201.2485"
+         cy="491.91711"
+         r="24.556211" />
+    </g>
+    <text
+       xml:space="preserve"
+       style="font-weight:bold;font-size:9.87778px;font-family:Orbitron;-inkscape-font-specification:'Orbitron Bold';text-align:start;letter-spacing:4.63021px;writing-mode:lr-tb;direction:ltr;text-anchor:start;fill:#4089e3;fill-opacity:1;stroke-width:0.264583"
+       x="50.417191"
+       y="42.406311"
+       id="text2-5"><tspan
+         sodipodi:role="line"
+         id="tspan2-0"
+         x="50.417191"
+         y="42.406311"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:9.87778px;font-family:Arial;-inkscape-font-specification:'Arial Bold';letter-spacing:4.63021px;fill:#4089e3;fill-opacity:1;stroke-width:0.264583">DEVELOPMENT</tspan></text>
+  </g>
+</svg>

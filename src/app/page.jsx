@@ -1,0 +1,147 @@
+"use client";
+import { motion } from "framer-motion";
+import { ExternalLink } from "lucide-react";
+import Starfield from "../components/Starfield";
+import Nav from "../components/Nav";
+import ServicesCarousel from "../components/ServicesCarousel";
+import Logo from "../components/Logo";
+
+const projects = [
+  {
+    id: 1,
+    title: "CRM Modular",
+    description: "Gestão de clientes e automações de venda.",
+    preview: "https://site1.demo.override.dev.br",
+    image:
+      "https://images.unsplash.com/photo-1551281044-8f5f8f22e4dc?q=80&w=1200&auto=format&fit=crop",
+  },
+  {
+    id: 2,
+    title: "E-commerce Escalável",
+    description: "Infra multi-tenant com checkout inteligente.",
+    preview: "https://site2.demo.override.dev.br",
+    image:
+      "https://images.unsplash.com/photo-1495020689067-958852a7765e?q=80&w=1200&auto=format&fit=crop",
+  },
+];
+
+export default function Home() {
+  return (
+    <main className="relative min-h-screen">
+      {/* Camada 0: fundo sólido do tema */}
+      <div
+        className="fixed inset-0 z-0"
+        style={{ backgroundColor: "rgb(var(--bg))" }}
+        aria-hidden
+      />
+
+      {/* Camada 1: Starfield controlado por variáveis */}
+      <div
+        className="fixed inset-0 z-10 pointer-events-none"
+        style={{
+          opacity: "var(--space-alpha)",
+          filter: "blur(var(--space-blur))",
+        }}
+        aria-hidden
+      >
+        <Starfield style={{ width: "100%", height: "100%" }} />
+      </div>
+
+      {/* Conteúdo */}
+      <div className="relative z-20">
+        <Nav />
+
+        {/* HERO – centralizado + respiro extra */}
+        <section
+          id="home"
+          className="section text-center pt-28 md:pt-40 lg:pt-48 pb-40 md:pb-52 lg:pb-80"
+        >
+            <motion.h1
+            /* ... */
+            className="hero-title mx-auto max-w-5xl font-extrabold leading-tight tracking-tight
+                        text-4xl md:text-7xl lg:text-8xl"
+            >
+            We build <span style={{ color: "var(--hero-highlight)" }}>scalable systems.</span>
+            </motion.h1>
+
+            <motion.p
+            /* ... */
+            className="hero-sub mx-auto mt-6 max-w-2xl opacity-80 text-base md:text-lg"
+            >
+            Soluções digitais sob medida, com foco em performance e tecnologia.
+            </motion.p>
+
+
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.18 }}
+            className="mt-10 flex flex-wrap items-center justify-center gap-4"
+          >
+            <a href="#portfolio" className="btn-primary">Ver portfólio</a>
+            <a href="#contact" className="btn-secondary">Solicitar orçamento</a>
+          </motion.div>
+        </section>
+
+        {/* SERVIÇOS (carrossel) */}
+        <section id="services" className="section pt-0">
+            <ServicesCarousel />
+        </section>
+
+        {/* PORTFÓLIO */}
+        <section id="portfolio" className="section">
+          <h2 className="mb-6 text-center text-2xl font-semibold">Projetos Recentes</h2>
+          <div className="grid gap-8 md:grid-cols-2">
+            {projects.map((p) => (
+              <article
+                key={p.id}
+                className="overflow-hidden rounded-3xl border border-purple-700/40 bg-zinc-900/40 shadow-lg backdrop-blur-md transition hover:scale-[1.01] dark:border-purple-400/20"
+              >
+                <img src={p.image} alt={p.title} className="h-56 w-full object-cover" />
+                <div className="p-6">
+                  <h3 className="text-lg font-semibold text-purple-300">{p.title}</h3>
+                  <p className="text-sm opacity-80">{p.description}</p>
+                  <a
+                    href={p.preview}
+                    target="_blank"
+                    className="mt-3 inline-flex items-center text-purple-400 hover:underline"
+                    rel="noreferrer"
+                  >
+                    Preview <ExternalLink className="ml-1 h-4 w-4" />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* CONTATO */}
+        <section id="contact" className="section">
+          <div className="rounded-3xl border border-purple-700/30 bg-zinc-900/40 p-8 backdrop-blur">
+            <h2 className="text-center text-2xl font-semibold">Vamos conversar?</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-center opacity-80">
+              Envie sua mensagem e vamos transformar sua ideia em realidade.
+            </p>
+            <form className="mx-auto mt-6 grid gap-4 md:max-w-xl">
+              <input className="rounded-xl border border-zinc-700/40 bg-transparent px-4 py-3 outline-none focus:border-purple-500" placeholder="Nome" />
+              <input type="email" className="rounded-xl border border-zinc-700/40 bg-transparent px-4 py-3 outline-none focus:border-purple-500" placeholder="Email" />
+              <textarea rows={4} className="rounded-xl border border-zinc-700/40 bg-transparent px-4 py-3 outline-none focus:border-purple-500" placeholder="Sua mensagem" />
+              <button className="btn-primary">Enviar Mensagem</button>
+            </form>
+          </div>
+        </section>
+
+        {/* FOOTER */}
+        <footer className="border-t border-white/10 py-10">
+          <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
+            <div className="inline-flex items-center gap-3">
+              <Logo className="h-7 w-auto" />
+              <span className="opacity-70">© {new Date().getFullYear()} Override Development</span>
+            </div>
+            <a href="#home" className="text-sm opacity-80 hover:opacity-100">Voltar ao topo</a>
+          </div>
+        </footer>
+      </div>
+    </main>
+  );
+}
