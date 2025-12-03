@@ -1,12 +1,38 @@
-FROM node:20-alpine AS build
+# Install dependencies only when needed
+FROM node:20-alpine AS deps
 WORKDIR /app
-COPY package*.json ./
-RUN npm install
+
+COPY package.json package-lock.json* ./
+RUN npm install --production=false
+
+# Development image with source mounted
+FROM node:20-alpine AS dev
+WORKDIR /app
+
+ENV NODE_ENV=development
+
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# Rebuild the source code only when needed
+FROM node:20-alpine AS builder
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
 RUN npm run build
 
-FROM node:20-alpine
+# Production image, copy all the files and run next
+FROM node:20-alpine AS runner
 WORKDIR /app
-COPY --from=build /app ./
+
+ENV NODE_ENV=production
+
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./package.json
+
 EXPOSE 3000
 CMD ["npm", "start"]
