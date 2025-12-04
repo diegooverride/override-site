@@ -1,5 +1,5 @@
 "use client";
-import { Code2, Boxes, Zap } from "lucide-react";
+import { Boxes, Code2, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 
 const services = [
@@ -27,7 +27,7 @@ export default function ServicesCarousel() {
         Nossos Serviços
       </h2>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {services.map((s, i) => (
           <motion.article
             key={i}

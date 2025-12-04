@@ -1,6 +1,7 @@
 ﻿"use client";
+import { useRef } from "react";
 import { motion } from "framer-motion";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 import Starfield from "../components/Starfield";
 import Nav from "../components/Nav";
 import ServicesCarousel from "../components/ServicesCarousel";
@@ -9,23 +10,39 @@ import Logo from "../components/Logo";
 const projects = [
   {
     id: 1,
-    title: "CRM Modular",
-    description: "Gestão de clientes e automações de venda.",
-    preview: "https://site1.demo.override.dev.br",
-    image:
-      "https://images.unsplash.com/photo-1551281044-8f5f8f22e4dc?q=80&w=1200&auto=format&fit=crop",
+    title: "Restaurante",
+    description: "Cardapio digital com reservas e pedidos online.",
+    preview: "https://restaurante.override.dev.br",
+    image: "/img/projetos/restaurante.png",
   },
   {
     id: 2,
-    title: "E-commerce Escalável",
-    description: "Infra multi-tenant com checkout inteligente.",
-    preview: "https://site2.demo.override.dev.br",
-    image:
-      "https://images.unsplash.com/photo-1495020689067-958852a7765e?q=80&w=1200&auto=format&fit=crop",
+    title: "Cosplay",
+    description: "Agenda de eventos, reservas e comunidade cosplay.",
+    preview: "https://cosplay.override.dev.br",
+    image: "/img/projetos/cosplay.png",
+  },
+  {
+    id: 3,
+    title: "Pizzaria",
+    description: "Pedidos online com montagem de pizzas e checkout rapido.",
+    preview: "https://pizzaria.override.dev.br",
+    image: "/img/projetos/pizzaria.png",
   },
 ];
 
 export default function Home() {
+  const projectsRef = useRef(null);
+  const scrollProjects = (dir) => {
+    const el = projectsRef.current;
+    if (!el) return;
+    const amount = el.clientWidth * 0.9;
+    el.scrollBy({
+      left: dir === "left" ? -amount : amount,
+      behavior: "smooth",
+    });
+  };
+
   return (
     <main className="relative min-h-screen">
       {/* Camada 0: fundo sólido do tema */}
@@ -61,7 +78,7 @@ export default function Home() {
             className="hero-title mx-auto max-w-5xl font-extrabold leading-tight tracking-tight
                         text-4xl md:text-7xl lg:text-8xl"
             style={{ lineHeight: 1.22 }}
-            >
+          >
             <span
               style={{
                 display: "block",
@@ -124,33 +141,58 @@ export default function Home() {
           <h2 className="mb-6 text-center text-2xl font-semibold">
             Projetos Recentes
           </h2>
-          <div className="grid gap-8 md:grid-cols-2">
-            {projects.map((p) => (
-              <article
-                key={p.id}
-                className="overflow-hidden rounded-3xl border border-purple-700/40 bg-zinc-900/40 shadow-lg backdrop-blur-md transition hover:scale-[1.01] dark:border-purple-400/20"
-              >
-                <img
-                  src={p.image}
-                  alt={p.title}
-                  className="h-56 w-full object-cover"
-                />
-                <div className="p-6">
-                  <h3 className="text-lg font-semibold text-purple-300">
-                    {p.title}
-                  </h3>
-                  <p className="text-sm opacity-80">{p.description}</p>
-                  <a
-                    href={p.preview}
-                    target="_blank"
-                    className="mt-3 inline-flex items-center text-purple-400 hover:underline"
-                    rel="noreferrer"
-                  >
-                    Preview <ExternalLink className="ml-1 h-4 w-4" />
-                  </a>
-                </div>
-              </article>
-            ))}
+          <div className="relative">
+            <button
+              onClick={() => scrollProjects("left")}
+              className="absolute left-4 md:left-6 top-1/2 z-10 -translate-y-1/2 rounded-full border border-purple-600/40 bg-zinc-900/70 p-2 backdrop-blur hover:bg-zinc-900/90"
+              aria-label="Anterior"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+
+            <div
+              ref={projectsRef}
+              className="flex gap-4 md:gap-6 overflow-x-auto scroll-smooth px-4 md:px-10 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory"
+            >
+              {projects.map((p) => (
+                <motion.article
+                  key={p.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.35 }}
+                  className="min-w-[90vw] sm:min-w-[420px] lg:min-w-[580px] flex-shrink-0 snap-start overflow-hidden rounded-3xl border border-purple-700/40 bg-zinc-900/40 shadow-lg backdrop-blur-md transition hover:scale-[1.01] dark:border-purple-400/20"
+                >
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className="h-64 md:h-72 w-full object-cover object-top"
+                  />
+                  <div className="p-6">
+                    <h3 className="text-lg font-semibold text-purple-300">
+                      {p.title}
+                    </h3>
+                    <p className="text-sm opacity-80">{p.description}</p>
+                    <a
+                      href={p.preview}
+                      target="_blank"
+                      className="mt-3 inline-flex items-center text-purple-400 hover:underline"
+                      rel="noreferrer"
+                    >
+                      Preview <ExternalLink className="ml-1 h-4 w-4" />
+                    </a>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+
+            <button
+              onClick={() => scrollProjects("right")}
+              className="absolute right-4 md:right-6 top-1/2 z-10 -translate-y-1/2 rounded-full border border-purple-600/40 bg-zinc-900/70 p-2 backdrop-blur hover:bg-zinc-900/90"
+              aria-label="Proximo"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
           </div>
         </section>
 
@@ -182,17 +224,19 @@ export default function Home() {
             </form>
           </div>
         </section>
-
         {/* FOOTER */}
         <footer className="border-t border-white/10 py-10">
-          <div className="mx-auto flex max-w-6xl items-center justify-between px-6">
-            <div className="inline-flex items-center gap-3">
+          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
+            <div className="inline-flex items-center justify-center gap-3 sm:justify-start">
               <Logo className="h-7 w-auto" />
               <span className="opacity-70">
                 © {new Date().getFullYear()} Override Development
               </span>
             </div>
-            <a href="#home" className="text-sm opacity-80 hover:opacity-100">
+            <a
+              href="#home"
+              className="self-center text-sm opacity-80 hover:opacity-100 sm:self-auto"
+            >
               Voltar ao topo
             </a>
           </div>
@@ -201,3 +245,5 @@ export default function Home() {
     </main>
   );
 }
+
+
