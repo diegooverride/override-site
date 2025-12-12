@@ -244,7 +244,7 @@ export default function Home() {
           <h2 className="mb-6 text-center text-2xl font-semibold">
             Projetos Recentes
           </h2>
-          <div className="relative">
+          <div className="relative lg:overflow-hidden">
             <button
               onClick={() => scrollProjects("left")}
               className="absolute left-3 md:left-6 top-1/2 z-10 -translate-y-1/2 rounded-full p-2 backdrop-blur"
@@ -261,7 +261,7 @@ export default function Home() {
 
             <div
               ref={projectsRef}
-              className="flex gap-3 md:gap-6 overflow-x-auto scroll-smooth px-0 md:px-10 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory"
+              className="flex gap-3 md:gap-6 overflow-x-auto scroll-smooth px-0 md:px-6 lg:px-0 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory"
             >
               {loopedProjects.map((p, idx) => (
                 <motion.article
@@ -270,10 +270,9 @@ export default function Home() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.35 }}
-                  className="w-[calc(100vw-3rem)] min-w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] sm:min-w-[420px] sm:max-w-none lg:min-w-[580px] flex-shrink-0 snap-start overflow-hidden rounded-3xl border bg-zinc-900/50 shadow-lg backdrop-blur-md transition hover:scale-[1.01]"
+                  className="w-[calc(100vw-3rem)] min-w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] sm:min-w-[420px] sm:max-w-none lg:w-[calc((100%_-_1.5rem)/2)] lg:min-w-[calc((100%_-_1.5rem)/2)] lg:max-w-[calc((100%_-_1.5rem)/2)] flex-shrink-0 snap-start overflow-hidden rounded-3xl border bg-zinc-900/50 backdrop-blur-md transition hover:scale-[1.01]"
                   style={{
                     borderColor: "rgb(var(--accent) / 0.35)",
-                    boxShadow: "0 14px 28px rgb(var(--accent) / 0.16)",
                   }}
                 >
                   <img
