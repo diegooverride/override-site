@@ -39,6 +39,9 @@
 /* =========================================================
    UTILITÁRIOS
    ========================================================= */
+body { caret-color: transparent; }
+input, textarea, select { caret-color: currentColor; }
+
 @layer utilities {
   .text-brand   { color: rgb(var(--brand)); }
   .bg-brand     { background-color: rgb(var(--brand)); }
@@ -321,4 +324,3 @@ header nav a.nav-link.active { color: rgb(var(--accent)); }
 @media (max-width: 640px) {
   :target { scroll-margin-top: 5rem; }
 }
-

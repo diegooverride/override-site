@@ -37,6 +37,61 @@ const PRESETS = [
   { key: "cobalt-ice",  name: "Cobalt Ice",              dark: false, bg: "#e6f0ff", accent: "#3077ff" },
 ];
 
+const updateFavicon = () => {
+  const root = document.documentElement;
+  const styles = getComputedStyle(root);
+  const accent = styles.getPropertyValue("--accent").trim() || "64 137 227";
+  const text = styles.getPropertyValue("--text").trim() || "255 255 255";
+
+  const canvas = document.createElement("canvas");
+  const size = 64;
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  const center = { x: size / 2, y: size / 2 - 2 };
+  const nodes = [
+    { x: center.x + 18, y: center.y - 18, r: 6.5 },
+    { x: center.x - 14, y: center.y - 14, r: 6.5 },
+    { x: center.x - 20, y: center.y + 6, r: 6.5 },
+    { x: center.x, y: center.y + 22, r: 7.5 },
+  ];
+
+  ctx.lineCap = "round";
+  ctx.strokeStyle = `rgb(${accent})`;
+  ctx.lineWidth = 6;
+  nodes.forEach((n) => {
+    ctx.beginPath();
+    ctx.moveTo(center.x, center.y);
+    ctx.lineTo(n.x, n.y);
+    ctx.stroke();
+  });
+
+  ctx.fillStyle = `rgb(${accent})`;
+  nodes.forEach((n) => {
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.beginPath();
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = `rgb(${accent})`;
+  ctx.fillStyle = `rgb(${text})`;
+  ctx.arc(center.x, center.y, 10, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  const href = canvas.toDataURL("image/png");
+  let link = document.querySelector("link[rel='icon']");
+  if (!link) {
+    link = document.createElement("link");
+    link.rel = "icon";
+    document.head.appendChild(link);
+  }
+  link.setAttribute("href", href);
+};
+
 export default function ThemePicker() {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState("midnight");
@@ -53,6 +108,7 @@ export default function ThemePicker() {
     root.setAttribute("data-theme", preset.key);
     root.classList.toggle("dark", !!preset.dark);
     localStorage.setItem("theme-palette", preset.key);
+    requestAnimationFrame(updateFavicon);
   }
 
   return (
