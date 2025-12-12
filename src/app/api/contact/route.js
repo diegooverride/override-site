@@ -27,8 +27,25 @@ export async function POST(req) {
   try {
     const { name, email, message, accent, textColor } = await req.json();
 
+    const host = process.env.SMTP_HOST;
+    const port = process.env.SMTP_PORT;
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+    if (!host || !port || !user || !pass) {
+      console.error("contact/api missing SMTP env", {
+        host: !!host,
+        port: !!port,
+        user: !!user,
+        pass: !!pass,
+      });
+      return NextResponse.json(
+        { ok: false, error: "SMTP configuration is missing on the server." },
+        { status: 500 }
+      );
+    }
+
     if (!name || !email || !message) {
-      return NextResponse.json({ ok: false, error: "Campos obrigatórios ausentes." }, { status: 400 });
+      return NextResponse.json({ ok: false, error: "Campos obrigatorios ausentes." }, { status: 400 });
     }
 
     const transport = getTransport();
@@ -50,6 +67,10 @@ export async function POST(req) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("contact/api error:", error);
-    return NextResponse.json({ ok: false, error: "Falha ao enviar mensagem." }, { status: 500 });
+    const safeMessage = error?.message || "Falha ao enviar mensagem.";
+    return NextResponse.json(
+      { ok: false, error: "Falha ao enviar mensagem.", detail: safeMessage },
+      { status: 500 }
+    );
   }
 }
