@@ -1,5 +1,5 @@
 ﻿"use client";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, ChevronLeft, ChevronRight } from "lucide-react";
 import Starfield from "../components/Starfield";
@@ -33,14 +33,117 @@ const projects = [
 
 export default function Home() {
   const projectsRef = useRef(null);
-  const scrollProjects = (dir) => {
+  const [showTop, setShowTop] = useState(false);
+  const [cardWidth, setCardWidth] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(projects.length);
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [sendingContact, setSendingContact] = useState(false);
+  const [contactError, setContactError] = useState("");
+  const currentIndexRef = useRef(projects.length);
+  const initializedRef = useRef(false);
+  const loopedProjects = [...projects, ...projects, ...projects];
+  const autoPlayRef = useRef(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowTop(window.scrollY > 180);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+  useEffect(() => {
+    const measure = () => {
+      const el = projectsRef.current;
+      if (!el || el.children.length < 2) return;
+      const first = el.children[0];
+      const second = el.children[1];
+      const delta = second.offsetLeft - first.offsetLeft;
+      const width = delta || first.getBoundingClientRect().width;
+      setCardWidth(width);
+      const target = initializedRef.current ? currentIndexRef.current : projects.length;
+      if (!initializedRef.current) {
+        initializedRef.current = true;
+        currentIndexRef.current = target;
+        setCurrentIndex(target);
+      }
+      el.scrollTo({ left: target * width, behavior: "auto" });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  const snapToIndex = (idx, behavior = "smooth") => {
     const el = projectsRef.current;
-    if (!el) return;
-    const amount = el.clientWidth * 0.9;
-    el.scrollBy({
-      left: dir === "left" ? -amount : amount,
-      behavior: "smooth",
-    });
+    if (!el || !cardWidth) return;
+    el.scrollTo({ left: idx * cardWidth, behavior });
+  };
+
+  const scrollProjects = (dir) => {
+    const base = projects.length;
+    if (!cardWidth) return;
+    let next = currentIndexRef.current + (dir === "left" ? -1 : 1);
+
+    if (next < base) {
+      next += base;
+      snapToIndex(next, "auto");
+    } else if (next >= base * 2) {
+      next -= base;
+      snapToIndex(next, "auto");
+    }
+
+    requestAnimationFrame(() => snapToIndex(next));
+    currentIndexRef.current = next;
+    setCurrentIndex(next);
+  };
+
+  useEffect(() => {
+    if (!cardWidth) return;
+    if (autoPlayRef.current) clearInterval(autoPlayRef.current);
+    autoPlayRef.current = setInterval(() => scrollProjects("right"), 4500);
+    return () => {
+      if (autoPlayRef.current) clearInterval(autoPlayRef.current);
+    };
+  }, [cardWidth]);
+
+  const handleContactSubmit = async (e) => {
+    e.preventDefault();
+    setContactError("");
+    setShowContactModal(false);
+
+    const form = e.target;
+    const data = new FormData(form);
+    const name = (data.get("name") || "").toString().trim();
+    const email = (data.get("email") || "").toString().trim();
+    const message = (data.get("message") || "").toString().trim();
+
+    setSendingContact(true);
+    try {
+      const styles = window.getComputedStyle(document.documentElement);
+      const accent =
+        styles.getPropertyValue("--accent").trim() || "139 92 246";
+      const textColor =
+        styles.getPropertyValue("--text").trim() || "15 16 22";
+
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, message, accent, textColor }),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.error || "Falha ao enviar mensagem.");
+      }
+
+      form.reset();
+      setShowContactModal(true);
+    } catch (error) {
+      setContactError("Não foi possível enviar. Tente novamente em instantes.");
+    } finally {
+      setSendingContact(false);
+    }
   };
 
   return (
@@ -144,24 +247,34 @@ export default function Home() {
           <div className="relative">
             <button
               onClick={() => scrollProjects("left")}
-              className="absolute left-4 md:left-6 top-1/2 z-10 -translate-y-1/2 rounded-full border border-purple-600/40 bg-zinc-900/70 p-2 backdrop-blur hover:bg-zinc-900/90"
+              className="absolute left-3 md:left-6 top-1/2 z-10 -translate-y-1/2 rounded-full p-2 backdrop-blur"
               aria-label="Anterior"
+              style={{
+                border: "1px solid rgb(var(--accent) / 0.45)",
+                backgroundColor: "rgb(var(--bg) / 0.7)",
+                boxShadow: "0 6px 20px rgb(var(--accent) / 0.18)",
+                color: "rgb(var(--accent))",
+              }}
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
 
             <div
               ref={projectsRef}
-              className="flex gap-4 md:gap-6 overflow-x-auto scroll-smooth px-4 md:px-10 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory"
+              className="flex gap-3 md:gap-6 overflow-x-auto scroll-smooth px-0 md:px-10 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory"
             >
-              {projects.map((p) => (
+              {loopedProjects.map((p, idx) => (
                 <motion.article
-                  key={p.id}
+                  key={`${p.id}-${idx}`}
                   initial={{ opacity: 0, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.35 }}
-                  className="min-w-[90vw] sm:min-w-[420px] lg:min-w-[580px] flex-shrink-0 snap-start overflow-hidden rounded-3xl border border-purple-700/40 bg-zinc-900/40 shadow-lg backdrop-blur-md transition hover:scale-[1.01] dark:border-purple-400/20"
+                  className="w-[calc(100vw-3rem)] min-w-[calc(100vw-3rem)] max-w-[calc(100vw-3rem)] sm:min-w-[420px] sm:max-w-none lg:min-w-[580px] flex-shrink-0 snap-start overflow-hidden rounded-3xl border bg-zinc-900/50 shadow-lg backdrop-blur-md transition hover:scale-[1.01]"
+                  style={{
+                    borderColor: "rgb(var(--accent) / 0.35)",
+                    boxShadow: "0 14px 28px rgb(var(--accent) / 0.16)",
+                  }}
                 >
                   <img
                     src={p.image}
@@ -169,15 +282,19 @@ export default function Home() {
                     className="h-64 md:h-72 w-full object-cover object-top"
                   />
                   <div className="p-6">
-                    <h3 className="text-lg font-semibold text-purple-300">
+                    <h3
+                      className="text-lg font-semibold"
+                      style={{ color: "rgb(var(--accent))" }}
+                    >
                       {p.title}
                     </h3>
                     <p className="text-sm opacity-80">{p.description}</p>
                     <a
                       href={p.preview}
                       target="_blank"
-                      className="mt-3 inline-flex items-center text-purple-400 hover:underline"
+                      className="mt-3 inline-flex items-center hover:underline"
                       rel="noreferrer"
+                      style={{ color: "rgb(var(--accent))" }}
                     >
                       Preview <ExternalLink className="ml-1 h-4 w-4" />
                     </a>
@@ -188,8 +305,14 @@ export default function Home() {
 
             <button
               onClick={() => scrollProjects("right")}
-              className="absolute right-4 md:right-6 top-1/2 z-10 -translate-y-1/2 rounded-full border border-purple-600/40 bg-zinc-900/70 p-2 backdrop-blur hover:bg-zinc-900/90"
+              className="absolute right-4 md:right-6 top-1/2 z-10 -translate-y-1/2 rounded-full p-2 backdrop-blur"
               aria-label="Proximo"
+              style={{
+                border: "1px solid rgb(var(--accent) / 0.45)",
+                backgroundColor: "rgb(var(--bg) / 0.7)",
+                boxShadow: "0 6px 20px rgb(var(--accent) / 0.18)",
+                color: "rgb(var(--accent))",
+              }}
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -198,52 +321,122 @@ export default function Home() {
 
         {/* CONTATO */}
         <section id="contact" className="section">
-          <div className="rounded-3xl border border-purple-700/30 bg-zinc-900/40 p-8 backdrop-blur">
+          <div
+            className="rounded-3xl border bg-zinc-900/50 p-8 backdrop-blur"
+            style={{
+              borderColor: "rgb(var(--accent) / 0.35)",
+              boxShadow: "0 14px 28px rgb(var(--accent) / 0.14)",
+            }}
+          >
             <h2 className="text-center text-2xl font-semibold">
               Vamos conversar?
             </h2>
             <p className="mx-auto mt-2 max-w-2xl text-center opacity-80">
               Envie sua mensagem e vamos transformar sua ideia em realidade.
             </p>
-            <form className="mx-auto mt-6 grid gap-4 md:max-w-xl">
+            <form
+              className="mx-auto mt-6 grid gap-4 md:max-w-xl"
+              onSubmit={handleContactSubmit}
+            >
               <input
-                className="rounded-xl border border-zinc-700/40 bg-transparent px-4 py-3 outline-none focus:border-purple-500"
+                name="name"
+                className="rounded-xl border bg-transparent px-4 py-3 outline-none"
                 placeholder="Nome"
+                required
+                style={{
+                  borderColor: "rgb(var(--accent) / 0.28)",
+                }}
               />
               <input
+                name="email"
                 type="email"
-                className="rounded-xl border border-zinc-700/40 bg-transparent px-4 py-3 outline-none focus:border-purple-500"
+                className="rounded-xl border bg-transparent px-4 py-3 outline-none"
                 placeholder="Email"
+                required
+                style={{
+                  borderColor: "rgb(var(--accent) / 0.28)",
+                }}
               />
               <textarea
+                name="message"
                 rows={4}
-                className="rounded-xl border border-zinc-700/40 bg-transparent px-4 py-3 outline-none focus:border-purple-500"
+                className="rounded-xl border bg-transparent px-4 py-3 outline-none"
                 placeholder="Sua mensagem"
+                required
+                style={{
+                  borderColor: "rgb(var(--accent) / 0.28)",
+                }}
               />
-              <button className="btn-primary">Enviar Mensagem</button>
+              <button
+                className="btn-primary disabled:opacity-60 disabled:cursor-not-allowed"
+                disabled={sendingContact}
+              >
+                {sendingContact ? "Enviando..." : "Enviar Mensagem"}
+              </button>
+              {contactError && (
+                <p className="text-sm text-red-400">{contactError}</p>
+              )}
             </form>
           </div>
         </section>
         {/* FOOTER */}
-        <footer className="border-t border-white/10 py-10">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
-            <div className="inline-flex items-center justify-center gap-3 sm:justify-start">
-              <Logo className="h-7 w-auto" />
-              <span className="opacity-70">
-                © {new Date().getFullYear()} Override Development
-              </span>
+        <footer className="border-t border-white/10 bg-black/40">
+          <div className="mx-auto max-w-6xl px-6 py-10">
+            <div className="flex flex-col items-center gap-3 text-center">
+              <Logo className="h-9 w-auto" />
             </div>
+          </div>
+          {showTop && (
             <a
               href="#home"
-              className="self-center text-sm opacity-80 hover:opacity-100 sm:self-auto"
-            >
-              Voltar ao topo
-            </a>
-          </div>
+              aria-label="Voltar ao topo"
+              className="fixed bottom-5 right-5 inline-flex h-12 w-12 items-center justify-center rounded-full text-xl text-white shadow-lg transition hover:-translate-y-0.5 active:translate-y-0"
+              style={{
+                border: "1px solid rgb(var(--accent) / 0.6)",
+                background:
+                  "radial-gradient(circle at 30% 30%, rgb(var(--accent) / 0.4), transparent 60%), linear-gradient(135deg, rgb(var(--accent) / 0.9), rgb(var(--accent) / 0.65))",
+                boxShadow: "0 10px 25px rgb(var(--accent) / 0.35)",
+              }}
+              dangerouslySetInnerHTML={{ __html: "&#8593;" }}
+            ></a>
+          )}
         </footer>
       </div>
+
+      {showContactModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-6">
+          <div
+            className="w-full max-w-sm rounded-3xl p-6 text-center backdrop-blur-md"
+            style={{
+              backgroundColor: "rgb(var(--bg) / 0.92)",
+              border: "1px solid rgb(var(--accent) / 0.35)",
+              boxShadow: "0 20px 50px rgb(var(--accent) / 0.25)",
+            }}
+          >
+            <div
+              className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full"
+              style={{
+                backgroundColor: "rgb(var(--accent) / 0.18)",
+                color: "rgb(var(--accent))",
+              }}
+            >
+              ✓
+            </div>
+            <h3 className="text-lg font-semibold text-white">Mensagem enviada</h3>
+            <p className="mt-2 text-sm text-white/80">
+              Recebemos seu contato. Em breve retornaremos a partir de{" "}
+              <span style={{ color: "rgb(var(--accent))" }}>contato@override.dev.br</span>.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowContactModal(false)}
+              className="btn-secondary mt-4 w-full justify-center"
+            >
+              Ok
+            </button>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
-
-

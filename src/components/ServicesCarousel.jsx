@@ -4,17 +4,17 @@ import { motion } from "framer-motion";
 
 const services = [
   {
-    icon: <Boxes className="h-6 w-6 text-emerald-400" />,
+    icon: <Boxes className="h-6 w-6 text-[rgb(var(--accent))]" />,
     title: "Sites e Landing Pages",
     desc: "Interfaces rápidas, responsivas e visualmente atraentes.",
   },
   {
-    icon: <Code2 className="h-6 w-6 text-emerald-400" />,
+    icon: <Code2 className="h-6 w-6 text-[rgb(var(--accent))]" />,
     title: "APIs e Sistemas Web",
     desc: "Back-ends robustos e escaláveis para suas aplicações.",
   },
   {
-    icon: <Zap className="h-6 w-6 text-emerald-400" />,
+    icon: <Zap className="h-6 w-6 text-[rgb(var(--accent))]" />,
     title: "Integrações e Automações",
     desc: "Conectamos sistemas e automatizamos processos.",
   },
@@ -35,10 +35,17 @@ export default function ServicesCarousel() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.35 }}
-            className="rounded-2xl border border-purple-700/40 bg-zinc-900/40 p-5 shadow-md backdrop-blur-md"
+            className="rounded-2xl border bg-zinc-900/50 p-5 shadow-md backdrop-blur-md"
+            style={{
+              borderColor: "rgb(var(--accent) / 0.35)",
+              boxShadow: "0 10px 24px rgb(var(--accent) / 0.12)",
+            }}
           >
             <div className="mb-3">{s.icon}</div>
-            <h3 className="text-base font-semibold text-purple-300">
+            <h3
+              className="text-base font-semibold"
+              style={{ color: "rgb(var(--accent))" }}
+            >
               {s.title}
             </h3>
             <p className="mt-1 text-sm opacity-80">{s.desc}</p>
