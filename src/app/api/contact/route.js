@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
-import { buildEmailHtml, buildEmailText } from "./emailTemplate";
+import { buildEmailHtml, buildEmailText, getLogoAttachment } from "./emailTemplate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,6 +62,7 @@ export async function POST(req) {
       subject,
       text,
       html,
+      attachments: [getLogoAttachment()],
     });
 
     return NextResponse.json({ ok: true });
