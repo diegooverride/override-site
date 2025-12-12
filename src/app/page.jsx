@@ -235,9 +235,7 @@ export default function Home() {
         </section>
 
         {/* SERVIÇOS (carrossel) */}
-        <section id="services" className="section pt-0">
-          <ServicesCarousel />
-        </section>
+        <ServicesCarousel />
 
         {/* PORTFÓLIO */}
         <section id="portfolio" className="section">
