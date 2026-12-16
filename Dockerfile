@@ -3,7 +3,7 @@ FROM node:20-alpine AS deps
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm install --production=false
+RUN if [ -f package-lock.json ]; then npm ci; else npm install --production=false; fi
 
 # Development image with source mounted
 FROM node:20-alpine AS dev
