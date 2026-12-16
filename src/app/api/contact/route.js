@@ -5,6 +5,11 @@ import { buildEmailHtml, buildEmailText, getLogoAttachment } from "./emailTempla
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const NAME_MAX = 120;
+const EMAIL_MAX = 254;
+const MESSAGE_MAX = 5000;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function getTransport() {
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT || 587);
@@ -23,9 +28,28 @@ function getTransport() {
   });
 }
 
+function validateContactPayload({ name, email, message }) {
+  const safeName = typeof name === "string" ? name.trim() : "";
+  const safeEmail = typeof email === "string" ? email.trim() : "";
+  const safeMessage = typeof message === "string" ? message.trim() : "";
+
+  if (!safeName || !safeEmail || !safeMessage) {
+    return { ok: false, error: "Campos obrigatorios ausentes." };
+  }
+  if (safeName.length > NAME_MAX || safeEmail.length > EMAIL_MAX || safeMessage.length > MESSAGE_MAX) {
+    return { ok: false, error: "Campos excedem o tamanho permitido." };
+  }
+  if (!EMAIL_RE.test(safeEmail) || /[\r\n]/.test(safeEmail)) {
+    return { ok: false, error: "Email invalido." };
+  }
+
+  return { ok: true, name: safeName, email: safeEmail, message: safeMessage };
+}
+
 export async function POST(req) {
   try {
-    const { name, email, message, accent, textColor } = await req.json();
+    const body = await req.json();
+    const { accent, textColor } = body || {};
 
     const host = process.env.SMTP_HOST;
     const port = process.env.SMTP_PORT;
@@ -44,10 +68,12 @@ export async function POST(req) {
       );
     }
 
-    if (!name || !email || !message) {
-      return NextResponse.json({ ok: false, error: "Campos obrigatorios ausentes." }, { status: 400 });
+    const validated = validateContactPayload(body || {});
+    if (!validated.ok) {
+      return NextResponse.json({ ok: false, error: validated.error }, { status: 400 });
     }
 
+    const { name, email, message } = validated;
     const transport = getTransport();
 
     const subject = "Novo contato pelo site";
@@ -57,7 +83,7 @@ export async function POST(req) {
     await transport.sendMail({
       from: process.env.MAIL_FROM || process.env.SMTP_USER,
       to: process.env.MAIL_TO || "contato@override.dev.br",
-      bcc: process.env.MAIL_BCC || "diego.override@gmail.com",
+      bcc: process.env.MAIL_BCC || undefined,
       replyTo: email,
       subject,
       text,
@@ -68,9 +94,8 @@ export async function POST(req) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("contact/api error:", error);
-    const safeMessage = error?.message || "Falha ao enviar mensagem.";
     return NextResponse.json(
-      { ok: false, error: "Falha ao enviar mensagem.", detail: safeMessage },
+      { ok: false, error: "Falha ao enviar mensagem." },
       { status: 500 }
     );
   }
