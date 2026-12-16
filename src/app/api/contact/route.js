@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { buildEmailHtml, buildEmailText, getLogoAttachment } from "./emailTemplate";
+import { validateContactPayload } from "../../../lib/contactValidation";
+import { checkRateLimit, getClientKey } from "../../../lib/rateLimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const NAME_MAX = 120;
-const EMAIL_MAX = 254;
-const MESSAGE_MAX = 5000;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const CONTACT_RATE_LIMIT = 5;
+const CONTACT_RATE_WINDOW_MS = 60_000;
 
 function getTransport() {
   const host = process.env.SMTP_HOST;
@@ -28,26 +28,24 @@ function getTransport() {
   });
 }
 
-function validateContactPayload({ name, email, message }) {
-  const safeName = typeof name === "string" ? name.trim() : "";
-  const safeEmail = typeof email === "string" ? email.trim() : "";
-  const safeMessage = typeof message === "string" ? message.trim() : "";
-
-  if (!safeName || !safeEmail || !safeMessage) {
-    return { ok: false, error: "Campos obrigatorios ausentes." };
-  }
-  if (safeName.length > NAME_MAX || safeEmail.length > EMAIL_MAX || safeMessage.length > MESSAGE_MAX) {
-    return { ok: false, error: "Campos excedem o tamanho permitido." };
-  }
-  if (!EMAIL_RE.test(safeEmail) || /[\r\n]/.test(safeEmail)) {
-    return { ok: false, error: "Email invalido." };
-  }
-
-  return { ok: true, name: safeName, email: safeEmail, message: safeMessage };
-}
-
 export async function POST(req) {
   try {
+    const clientKey = getClientKey(req);
+    const rate = checkRateLimit(`contact:${clientKey}`, {
+      limit: CONTACT_RATE_LIMIT,
+      windowMs: CONTACT_RATE_WINDOW_MS,
+    });
+    if (!rate.allowed) {
+      const retryAfterSec = Math.max(1, Math.ceil(rate.retryAfterMs / 1000));
+      return NextResponse.json(
+        { ok: false, error: "Muitas tentativas. Tente novamente em instantes." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(retryAfterSec) },
+        }
+      );
+    }
+
     const body = await req.json();
     const { accent, textColor } = body || {};
 
@@ -94,9 +92,6 @@ export async function POST(req) {
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("contact/api error:", error);
-    return NextResponse.json(
-      { ok: false, error: "Falha ao enviar mensagem." },
-      { status: 500 }
-    );
+    return NextResponse.json({ ok: false, error: "Falha ao enviar mensagem." }, { status: 500 });
   }
 }
